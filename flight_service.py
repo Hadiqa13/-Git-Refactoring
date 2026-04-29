@@ -5,6 +5,9 @@ def get_db_connection():
     conn = sqlite3.connect('travelbase_legacy.db')
     return conn, conn.cursor()
 
+def calculate_price(base_price, tax_rate, airport_fee):
+    tax = base_price * tax_rate
+    return base_price + tax + airport_fee
 
 # LEGACY CODE: DO NOT DEPLOY TO PRODUCTION
 # This script handles basic flight searches but desperately needs refactoring.
@@ -14,10 +17,7 @@ def search_domestic_flights(origin, destination, date):
     conn, cursor = get_db_connection()
     
     # Calculate pricing
-    base_price = 150.00
-    tax = base_price * 0.08
-    airport_fee = 25.00
-    total_price = base_price + tax + airport_fee
+    total_price = calculate_price(150.00, 0.08, 25.00)
     
     print(f"Searching domestic flights from {origin} to {destination} on {date}")
     print(f"Estimated ticket price: ${total_price:.2f}")
