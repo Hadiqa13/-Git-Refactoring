@@ -26,39 +26,20 @@ def fetch_flight_by_id(flight_id):
 # LEGACY CODE: DO NOT DEPLOY TO PRODUCTION
 # This script handles basic flight searches but desperately needs refactoring.
 
-def search_domestic_flights(origin, destination, date):
-    # Establish database connection
-    conn, cursor = get_db_connection()
-    
-    # Calculate pricing
-    total_price = calculate_price(150.00, 0.08, 25.00)
-    
-    print(f"Searching domestic flights from {origin} to {destination} on {date}")
-    print(f"Estimated ticket price: ${total_price:.2f}")
-    
-    # Fetch from database
-    query = "SELECT * FROM flights WHERE origin=? AND dest=? AND date=? AND type='domestic'"
-    flights = fetch_flights(query, (origin, destination, date))
-    
-    conn.close()
-    return flights
+def search_flights(origin, destination, date, flight_type):
+    if flight_type == "domestic":
+        base_price, tax_rate, airport_fee = 150.00, 0.08, 25.00
+    elif flight_type == "international":
+        base_price, tax_rate, airport_fee = 450.00, 0.15, 50.00
+    else:
+        raise ValueError("flight_type must be 'domestic' or 'international'")
 
-def search_international_flights(origin, destination, date):
-    # Establish database connection
-    conn, cursor = get_db_connection()
-    
-    # Calculate pricing
-    total_price = calculate_price(450.00, 0.15, 50.00)
-    
-    print(f"Searching international flights from {origin} to {destination} on {date}")
+    total_price = calculate_price(base_price, tax_rate, airport_fee)
+    print(f"Searching {flight_type} flights from {origin} to {destination} on {date}")
     print(f"Estimated ticket price: ${total_price:.2f}")
-    
-    # Fetch from database
-    query = "SELECT * FROM flights WHERE origin=? AND dest=? AND date=? AND type='international'"
-    flights = fetch_flights(query, (origin, destination, date))
-    
-    conn.close()
-    return flights
+
+    query = "SELECT * FROM flights WHERE origin=? AND dest=? AND date=? AND type=?"
+    return fetch_flights(query, (origin, destination, date, flight_type))
 
 def get_flight_by_id(flight_id):
     # Establish database connection
