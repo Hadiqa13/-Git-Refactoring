@@ -42,11 +42,4 @@ def search_flights(origin, destination, date, flight_type):
     return fetch_flights(query, (origin, destination, date, flight_type))
 
 def get_flight_by_id(flight_id):
-    # Establish database connection
-    conn, cursor = get_db_connection()
-    
-    # Fetch from database
-    flight = fetch_flight_by_id(flight_id)
-    
-    conn.close()
-    return flight
+    return fetch_flight_by_id(flight_id)
